@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI搞钱工坊 · 简历/合同/提示词/起名 一键生成</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121a26;--line:#1f2c3d;--txt:#dce6f2;--dim:#6b7f95;--acc:#39d98a;--gold:#ffb020}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px}
+h1{font-size:26px}h1 b{color:var(--acc)}
+.sub{color:var(--dim);margin:6px 0 24px;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:8px 16px;border:1px solid var(--line);border-radius:20px;cursor:pointer;font-size:13px;color:var(--dim)}
+.tab.on{background:var(--acc);color:#04120b;border-color:var(--acc);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:none}
+.panel.on{display:block}
+label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0d1420;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+button{background:var(--acc);color:#04120b;border:none;border-radius:8px;padding:10px 20px;font-weight:700;cursor:pointer;margin-top:12px}
+.out{margin-top:14px;background:#0d1420;border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;font-size:13px;line-height:1.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.tag{display:inline-block;background:#1a2434;color:var(--gold);border-radius:6px;padding:2px 8px;font-size:11px;margin:2px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>AI搞钱<b>工坊</b></h1>
+<div class="sub">简历 · 合同 · 提示词 · 起名 · 小红书标题 —— 纯浏览器生成，不用登录，免费用</div>
+<div class="tabs">
+<div class="tab on" data-p="resume">简历生成</div><div class="tab" data-p="contract">合同生成</div>
+<div class="tab" data-p="prompt">提示词大全</div><div class="tab" data-p="name">AI起名</div><div class="tab" data-p="xhs">小红书标题</div>
+</div>
+
+<div class="panel on" id="p-resume">
+<div class="grid2"><div><label>姓名</label><input id="r-name" placeholder="张三"></div><div><label>求职意向</label><input id="r-job" placeholder="产品经理"></div></div>
+<div class="grid2"><div><label>工作年限</label><input id="r-yrs" placeholder="3年"></div><div><label>核心技能(逗号隔)</label><input id="r-skills" placeholder="Axure,SQL,数据分析"></div></div>
+<label>最近一段经历</label><textarea id="r-exp" placeholder="负责公司XX产品..."></textarea>
+<button onclick="genResume()">生成简历</button><div class="out" id="o-resume"></div>
+</div>
+
+<div class="panel" id="p-contract">
+<div class="grid2"><div><label>甲方</label><input id="c-a" placeholder="公司A"></div><div><label>乙方</label><input id="c-b" placeholder="个人B"></div></div>
+<label>合同类型</label><select id="c-type"><option>设计服务合同</option><option>劳动合同书</option><option>借条</option><option>咨询服务合同</option></select>
+<label>金额(元)</label><input id="c-amt" placeholder="5000">
+<button onclick="genContract()">生成合同</button><div class="out" id="o-contract"></div>
+</div>
+
+<div class="panel" id="p-prompt">
+<label>场景</label><select id="pr-sc"><option>写作</option><option>编程</option><option>营销</option><option>求职</option><option>学习</option></select>
+<button onclick="genPrompt()">抽取提示词</button><div class="out" id="o-prompt"></div>
+</div>
+
+<div class="panel" id="p-name">
+<label>姓氏/关键字</label><input id="n-key" placeholder="林">
+<label>风格</label><select id="n-style"><option>诗意</option><option>大气</option><option>可爱</option><option>商务</option></select>
+<button onclick="genName()">起名</button><div class="out" id="o-name"></div>
+</div>
+
+<div class="panel" id="p-xhs">
+<label>主题</label><input id="x-topic" placeholder="副业搞钱">
+<button onclick="genXhs()">生成10个爆款标题</button><div class="out" id="o-xhs"></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('p-'+t.dataset.p).classList.add('on')});
+const PROMPTS={写作:["你是一位百万粉博主，用口语化短句写{主题}，开头3秒钩子，结尾引导评论。","把{主题}写成3个不同角度的短文：干货/故事/清单。"],编程:["你是资深工程师，用{语言}实现{功能}，带注释和错误处理。","review这段代码找bug和性能问题：{代码}"],营销:["为{产品}写5条朋友圈卖货文案，痛点+场景+行动号召。","给{产品}写小红书种草文，emoji+分段+标签。"],求职:["把这段经历改写成简历bullet，量化结果：{经历}","根据JD反推简历关键词：{JD}"],学习:["用费曼技巧讲透{概念}，类比+例子+自测题。","把{主题}拆成7天学习计划，每天一个可验证产出。"]};
+const NAMES={诗意:["林晚晴","林疏影","林听澜","林栖梧"],大气:["林啸","林承宇","林北辰","林昭"],可爱:["林小满","林桃桃","林一一","林鹿"],商务:["林承锐","林启铭","林靖",  "林木"]}
+function genResume(){const n=$('r-name').value||'张三',j=$('r-job').value||'岗位',y=$('r-yrs').value||'X年',s=($('r-skills').value||'').split(/[,，]/).filter(Boolean),e=$('r-exp').value||'（补充经历）';$('o-resume').textContent=`【${n}】 求职意向：${j} | ${y}\n技能：${s.join(' / ')||'—'}\n\n经历：\n· ${e}\n· 主导XX项目，量化结果+X%\n\n自我评价：${y}经验，擅长${s[0]||'—'}，结果导向。`}
+function genContract(){const a=$('c-a').value||'甲方',b=$('c-b').value||'乙方',t=$('c-type').value,amt=$('c-amt').value||'0';$('o-contract').textContent=`《${t}》\n甲方：${a}\n乙方：${b}\n金额：¥${amt}\n\n一、服务内容：乙方按约提供${t}项下服务。\n二、价款与支付：¥${amt}，验收后3日内付。\n三、违约：逾期按LPR四倍计息。\n四、管辖：甲方所在地法院。\n签字：____ 日期：____`}
+function genPrompt(){const s=$('pr-sc').value;const arr=PROMPTS[s];$('o-prompt').textContent=arr[Math.floor(Math.random()*arr.length)]}
+function genName(){const k=$('n-key').value||'林',st=$('n-style').value;const base=NAMES[st];$('o-name').textContent=base.map(x=>x.replace('林',k)).join('  ')+'\n\n'+base.slice(0,2).map(x=>x.replace('林',k)+'：'+({诗意:'取自诗词，意境开阔',大气:'格局宏大',可爱:'亲昵称手',商务:'干练可靠'}[st])).join('\n')}
+function genXhs(){const t=$('x-topic').value||'副业';const f=['我靠{t}一个月多赚3000，方法全在这','{t}避坑指南，新手别踩这5个雷','2026最稳的{t}，亲测有效','普通人做{t}的真实收入记录','{t}保姆级教程，收藏慢慢看','靠{t}副业我戒掉了焦虑','学生党{t}月入过千的路子','{t}搞钱9个野路子，第6个最赚'];$('o-xhs').textContent=f.map((x,i)=>`${i+1}. `+x.replace(/{t}/g,t)).join('\n')}
+</script>
+</body></html>
